@@ -25,6 +25,8 @@ Règle d'arbitrage BDD ↔ maquette : la maquette fait foi sur le fonctionnement
 | <a name="D13"></a>D13 | CGU à l'inscription : RG11 les rend obligatoires (même transaction), la maquette S20 n'a pas de case à cocher | `POST /auth/register` exige `acceptedTermsVersion` ; maquette à adapter (contrainte légale) | Non | À trancher | — |
 | <a name="D14"></a>D14 | Longueur du mot de passe : 6 caractères dans la maquette (S20) | 8 minimum (recommandation ANSSI / NIST pour un mot de passe seul) ; maquette à adapter | Non | À trancher | — |
 | <a name="D15"></a>D15 | Sessions : rien en BDD pour stocker les jetons de rafraîchissement, donc impossible de révoquer une session (déconnexion, rotation, vol) | Nouvelle table `refresh_token` (hash du jeton, `id_user`, expiration, révocation) ; seuls les jetons de rafraîchissement sont stockés, le jeton d'accès reste un JWT sans état | Non | Tranché (2026-10-30) → BDD à mettre à jour | — |
+| <a name="D16"></a>D16 | Écarts de pawrise-auth E0–E13 (service séparé, Apple / Google, vérification d'e-mail, mot de passe oublié…) | Tout accepté tel que codé | Non | Tranché (2026-12-04) → `openapi.yaml` (tag Compte), `../context/architecture.md`, `../context/decisions.md` ; BDD à mettre à jour | ci-dessous |
+| <a name="D17"></a>D17 | Suppression du compte entre deux services : pawrise-auth supprime le compte, mais les chiens sont dans l'App-DB (API-CORE) ; le 409 `CHIEF_TRANSFER_REQUIRED` n'est plus vérifié | À trancher : l'app appelle d'abord l'API-CORE, ou pawrise-auth prévient l'API-CORE | Non | À trancher (lié à Q1) | ci-dessous |
 | <a name="Q1"></a>Q1 | Données d'un animal à la suppression du compte (RGPD) | GPS + identité effacés ; métriques santé anonymisées gardées si consentement ; seconds conservent tout | Non | À trancher en équipe + avocate | Confluence (à publier) |
 | <a name="Q2"></a>Q2 | Droits d'un propriétaire second | Mêmes droits que le chef, sauf transfert du rôle, invitation (texte de S18) et suppression des données de l'animal | Non | À trancher en équipe | Confluence (à publier) |
 | <a name="Q3"></a>Q3 | Acceptation d'une invitation | Acceptation **explicite** par l'invité (`GET /me/invitations`, accepter / refuser), après inscription s'il n'a pas de compte ; pas d'annulation ni d'expiration au MVP ; écran à ajouter (M6) | Non | Hypothèse validée par Aaditya (2026-10-30), à confirmer en équipe | Confluence (à publier) |
@@ -100,6 +102,34 @@ La maquette envoie du chat vers la prise de rendez-vous (US-10). La BDD et l'arc
 - À trancher : nouvelle conversation à chaque alerte, ou fil unique ? Les suggestions sont-elles stockées ?
 
 **Tranché (2026-10-30)** : un fil par chien **et par propriétaire** (RG53 inchangée) ; l'API utilise la conversation la plus récente ; une alerte ajoute un message de contexte dans le fil de chaque propriétaire qui ouvre le chat dessus. Suggestions stockées : nouvelle colonne `message.quick_replies` (jsonb). BDD à mettre à jour.
+
+## D16 — Écarts de pawrise-auth
+
+Source : [`ECARTS.md`](https://github.com/Pawrise/pawrise-auth/blob/feature/nestjs-service/ECARTS.md) de pawrise-auth. Tout accepté le 2026-12-04 : le contrat ne couvrait pas les parcours sans écran dans la maquette.
+
+| Écart | Décision | Reporté dans |
+| --- | --- | --- |
+| E0 Service et base à part | Accepté | `openapi.yaml` (info, tag Compte), `architecture.md`, `decisions.md` |
+| E1 `password_hash` facultatif | Accepté (compte Apple / Google sans mot de passe) | BDD à mettre à jour |
+| E2 Apple / Google, table `user_identity` | Accepté | `POST /auth/apple`, `/auth/google` ; BDD à mettre à jour |
+| E3 `token_version` | Accepté (invalider tous les jetons d'un compte) | BDD à mettre à jour |
+| E4 Vérification d'e-mail, mot de passe oublié, table `email_token` | Accepté ; écrans à ajouter ([M7](maquette-a-modifier.md)) | 5 endpoints `/auth/…` ; BDD à mettre à jour |
+| E5 Table `login_attempt` | Accepté (seuil du 429 : 5 échecs en 15 min) | `POST /auth/login` ; BDD à mettre à jour |
+| E6 `User.emailVerified` | Accepté | schéma `User` |
+| E7 Suppression sans vérifier les chiens | Non résolu → [D17](#D17) | `DELETE /me` |
+| E8 Plus de clé étrangère vers `user_account` depuis l'App-DB | Accepté (référence logique `id_user` = `sub` du jeton) | BDD à mettre à jour |
+| E9 `device` reste dans l'App-DB | Accepté | — |
+| E10 `payment_customer_ref` part dans l'App-DB (abonnements) | Accepté | BDD à mettre à jour |
+| E11 Codes d'erreur ajoutés | Accepté | `openapi.yaml`, `conventions.md` |
+| E12 Version des CGU égale à la version en vigueur | Accepté | `POST /auth/register` |
+| E13 Révocation du jeton Apple à la suppression | À faire côté pawrise-auth (compte Apple Developer) | — |
+
+## D17 — Suppression du compte entre deux services
+
+Le compte vit dans pawrise-auth, les chiens dans l'App-DB de l'API-CORE. Deux pistes :
+
+1. **L'app appelle l'API-CORE d'abord** (nouvel endpoint, par ex. `DELETE /me/pets-data`), qui renvoie 409 `CHIEF_TRANSFER_REQUIRED` ou nettoie les chiens, puis `DELETE /me` sur pawrise-auth. Simple ; si l'app plante entre les deux appels, les chiens sont partis mais le compte reste.
+2. **pawrise-auth prévient l'API-CORE** (appel interne ou événement `user.deleted`). Plus robuste ; demande un lien entre services.
 
 ## Q1 — Données d'un animal à la suppression du compte
 

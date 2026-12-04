@@ -13,6 +13,7 @@ flowchart LR
   cf --> traefik
   subgraph VM1[VPS 1 — Docker]
     traefik[Traefik] --> api[API-CORE]
+    traefik --> auth[AUTH]
     api --> ia[IA-ENGINE]
     ingest[DATA-INGESTION] -.-> ia
     mosq[Mosquitto] --> ingest
@@ -24,6 +25,8 @@ flowchart LR
     tsdb[(TIME-SCALE-DB)]
   end
   api --> appdb
+  auth --> authdb[(AUTH-DB)]
+  api -. JWKS .-> auth
   ia --> vdb
   ingest --> tsdb
 ```
@@ -70,6 +73,7 @@ flowchart LR
 
 | Service | Rôle | Stack | Port | Protocole | Équipe |
 | --- | --- | --- | --- | --- | --- |
+| AUTH | Comptes, connexion (e-mail, Apple, Google), sessions, jetons d'accès RS256 ; base dédiée AUTH-DB (`user_account`, `consent`, `refresh_token`…). Ajouté au MVP le 2026-12-04 ([D16](../contrat-interface/questions.md#D16)) ; pas dans le Figma d'architecture | NestJS / Node.js | 8200 | REST / HTTP | Back |
 | API-CORE | Cerveau métier : API REST pour l'app et le portail véto ; utilisateurs, animaux, abonnements ; orchestre les notifications | NestJS / Node.js | 3000 | REST / HTTP | Back |
 | IoT-GATEWAY *(post-MVP)* | Réception MQTT, auth applicative via Redis | ? | 3001 | MQTT + HTTP | ? |
 | DATA-INGESTION | Consomme les événements publiés par l'IoT-Gateway ; normalise, déduplique, persiste dans TimescaleDB ; agrège les métriques journalières | ? | 3002 | AMQP (RabbitMQ) | ? |

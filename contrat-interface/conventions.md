@@ -122,7 +122,7 @@ Format : standard *Problem Details* (RFC 9457, `Content-Type: application/proble
 
 Pourquoi 404 et pas 403 pour la ressource d'un autre : ne pas révéler qu'elle existe. Même esprit que dans Horas : la requête est filtrée sur l'utilisateur, la ressource d'un tiers est simplement introuvable.
 
-Les codes de chaque endpoint sont listés dans `openapi.yaml`.
+Les codes de chaque endpoint sont listés dans `openapi.yaml`. Codes communs à tous les endpoints : `UNAUTHORIZED` (401, jeton d'accès absent, invalide, expiré ou révoqué), `MALFORMED_JSON` (400, corps illisible), `UNKNOWN_FIELD` (400, par champ : champ non prévu) ([D16](questions.md#D16)).
 
 **Côté implémentation (repris de Horas, adapté)** : le domaine lance des erreurs typées (`AppError` → `NotFoundError`, `ConflictError`…) qui portent statut et `code` précis (`new ConflictError("COLLAR_ALREADY_ASSIGNED")`, pas un `CONFLICT` générique) ; un *exception filter* global NestJS les convertit au format ci-dessus ; toute autre erreur devient un 500 neutre. Un repository ne transforme pas une panne BDD en 404 et ne recopie jamais l'erreur interne dans la réponse.
 

@@ -12,6 +12,7 @@
 | Cloudflare | Reverse proxy externe, protection DDoS |
 | Prisma | ORM de l'API Core, en approche base d'abord : `bdd/sql/` reste la seule source des migrations (2026-10-24) |
 | Vertical slice + domaine pur | Architecture de l'API Core : un dossier par cas d'usage (`features/<ressource>/<cas>/`), règles métier dans `domain/` qui ne dépend de rien, Prisma appelé directement dans le handler. Un repository seulement pour une ressource dont les requêtes deviennent lourdes et partagées (2026-10-24) |
+| Service AUTH séparé | Comptes et sessions dans leur propre service et leur propre base (pawrise-auth), pas dans l'API Core : identifiants isolés, service réutilisable par le Portail Vet. L'API Core vérifie les jetons par JWKS et ne garde que l'identifiant du compte, sans clé étrangère. Choix de Yassine, validé le 2026-12-04 ([D16](../contrat-interface/questions.md#D16)) |
 
 ## Principes
 

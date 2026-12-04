@@ -46,6 +46,9 @@ Domaines : **Compte** · **Animaux** · **Colliers** · **Santé** · **Localisa
 | 35, 36 | ↳ S25 / S26 Détruire le compte | par chien : mon rôle, code collier, noms des seconds ou du chef ; rendez-vous confirmés | confirmer la destruction | `GET /pets` + `GET /pets/{id}/owners` ; `DELETE /me` (Compte) | Q1 |
 | 27 | S19 Connexion | — | e-mail, mot de passe | `POST /auth/login` (Compte) | T1 |
 | 28 | S20 Inscription | — | nom, e-mail, téléphone, mot de passe (≥ 6 caractères) ; e-mail déjà utilisé → erreur | `POST /auth/register` (Compte) | D7 |
+| 27, 28 | ↳ S19 / S20 Continuer avec Apple, avec Google | — | jeton d'identité Apple / Google, version des CGU | `POST /auth/apple`, `POST /auth/google` (Compte) | D16 |
+| — | ↳ S19 Mot de passe oublié (écran à ajouter, M7) | — | e-mail ; puis code à 6 chiffres + nouveau mot de passe | `POST /auth/forgot-password`, `POST /auth/reset-password` (Compte) | D16 |
+| — | ↳ S17 Mon profil, « Confirmez votre adresse » (à ajouter, M7) ; lien de l'e-mail | `emailVerified` | renvoyer le lien ; jeton du lien | `POST /auth/resend-verification`, `GET/POST /auth/verify-email` (Compte) | D16 |
 | 29 | S21 Découverte (5 étapes) | texte statique | — | hors API | D8 |
 | 30 | S21 → S09 → S10 | idem US-11 et US-12 | idem | idem | |
 | — | Paramètres « Réinitialiser la démonstration » | — | — | hors contrat (démo) | |
