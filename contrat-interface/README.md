@@ -8,18 +8,9 @@ Mission sprint 1 : contrat REST entre l'app propriétaire et l'API-CORE. Le Port
 - **Question en cours** : aucune. Prochaine étape : C11 relecture équipe.
 - **BDD locale mise à jour (2026-10-30)** : `bdd/` (SQL validé sur PostgreSQL 16, 27 tables), `schema.md`, `mcd-doc.md` (RG77–RG85, RG14/16/28/33/34/36/59 réécrites), `mld-doc.md`, les trois `.drawio`. Reste : Notion (fin de session) et draw.io cloud.
 - Validé 2026-10-30 : `DELETE /me`, chef avec un second actif → 409 `CHIEF_TRANSFER_REQUIRED` (transfert d'abord, M4).
-- **Ensuite** : Notion en fin de session, puis C11 relecture équipe (Yassine : D10 et architecture ; équipe : Q1–Q3, M1–M6).
-- **Méthode** : un endpoint à la fois ; à chaque avancée, mettre à jour `openapi.yaml`, `questions.md`, la carte (`carte-contrat.html` ; lancer `python3 build-carte-doc.py` pour réinjecter la doc des endpoints depuis `openapi.yaml`, puis republier l'artifact avec son URL), puis commit + push (github.com/AadiDevv/pawrise-doc).
+- **Ensuite** : synchro Notion (file perso dans `.local/suivi-perso.md`, non versionné), puis C11 relecture équipe (Yassine : D10 et architecture ; équipe : Q1–Q3, M1–M6).
+- **Méthode** : un endpoint à la fois ; à chaque avancée, mettre à jour `openapi.yaml`, `questions.md`, la carte (`carte-contrat.html` ; lancer `python3 build-carte-doc.py` pour réinjecter la doc des endpoints depuis `openapi.yaml`, puis republier l'artifact avec son URL), puis commit + push (github.com/Pawrise/pawrise-api-core-doc).
 - **En attente de l'équipe** : T1, Q1, Q2, Q3 (voir `questions.md`).
-
-## À synchroniser en fin de session
-
-Les appels Notion / Confluence / MCP se font en fin de session uniquement. File d'attente :
-
-- [ ] Notion « BDD ARCHITECTURE 2 » : reporter la section 3 du MCD (D1, RG15, RG16, RG73–RG76, `/!\`) dans les **deux** blocs dépliables « Doc Explicative du métier et des choix » de la page parente. La sous-page « Pawrise Care — MCD App-DB » est déjà à jour (2026-10-18).
-- [ ] Notion « BDD ARCHITECTURE 2 » : bloc « Doc explicative MLD » (PET_OWNER.owner_role, table INVITATION, `/!\`).
-- [ ] Notion « BDD ARCHITECTURE 2 » : reporter les changements du 2026-10-30 (REFRESH_TOKEN, REMINDER, NOTIFICATION, zone du chien, préférences, PET.height / medical_notes, MESSAGE.quick_replies, RG77–RG85 et RG réécrites) depuis `../bdd/mcd-doc.md` et `../bdd/mld-doc.md` ; draw.io cloud depuis les `.drawio` locaux.
-- [ ] Confluence (espace PC) : page « Questions à trancher en équipe » avec Q1–Q3 (contenu à valider avant publication).
 
 ## Fichiers
 
